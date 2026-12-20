@@ -1,6 +1,7 @@
 import type { StableRegularFileDescriptor } from "../filesystem/RegularFile.js";
 import type { ByteSource } from "../domain/byteSource.js";
 import {
+  endsInsideGodotPckMagic,
   hasGodotPckHeader,
   readGodotPckTrailerFacts,
   type GodotPckTrailerFacts,
@@ -61,9 +62,15 @@ export const locateGodotPck = async (
 ): Promise<GodotPckLocation | undefined> => {
   assertArtifactReadActive(signal);
   const { size } = source;
-  if (!Number.isSafeInteger(size) || size < 4) return undefined;
+  if (!Number.isSafeInteger(size) || size < 1) return undefined;
   const read = (offset: number, length: number, end: number) =>
     readExactArtifactSource("godot-pck", source, offset, length, end, signal);
+  if (size < 4) {
+    const partial = await read(0, size, size);
+    return endsInsideGodotPckMagic(partial, size)
+      ? { start: 0, end: size, embedded: false }
+      : undefined;
+  }
   const magic = await read(0, 4, size);
   if (hasGodotPckHeader(magic)) return { start: 0, end: size, embedded: false };
   if (size < 12) return undefined;

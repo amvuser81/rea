@@ -424,6 +424,22 @@ describe("parseYaraXDiagnostics on recorded yr stderr", () => {
     expect(result.unrecognized.join("\n")).toBe(block);
   });
 
+  it("keeps a yr help suggestion inside its diagnostic block", () => {
+    const block =
+      "warning[text_as_hex]: hex pattern as text\n" +
+      "  --> /snapshot/t.yar:1:12\n" +
+      "   |\n" +
+      ' 1 | rule a { strings: $a = "abc" condition: $a }\n' +
+      "   |                            --- this text looks like hex\n" +
+      "help: consider the following change\n" +
+      "   |\n" +
+      ' 1 - $a = "abc"\n' +
+      " 1 + $a = { 61 62 63 }";
+    const parsed = parseYaraXDiagnostics(block, "/snapshot/t.bin");
+    expect(parsed.warnings).toEqual([block]);
+    expect(parsed.unrecognized).toEqual([]);
+  });
+
   it("keeps an error yr has no documented form for, and still reports it", () => {
     const parsed = parseYaraXDiagnostics(
       "error: something new happened\nthread 'main' panicked at src/x.rs:1:1:\n",

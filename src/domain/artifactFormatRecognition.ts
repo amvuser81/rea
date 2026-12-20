@@ -29,7 +29,10 @@ import {
 } from "./firmware/mcuboot.js";
 import { detectHexRecordEncoding } from "./firmware/hexRecords.js";
 import { recognizeUf2 } from "./firmware/uf2.js";
-import { hasGodotPckHeader } from "./godotPckFormat.js";
+import {
+  endsInsideGodotPckMagic,
+  hasGodotPckHeader,
+} from "./godotPckFormat.js";
 import { nesContainerFormat, parseInesLayout } from "./inesContainer.js";
 import { type MegaDriveLayout, recognizeMegaDriveRom } from "./megaDriveRom.js";
 import { hasGameBoyRomSignature } from "./gameBoyRomHeader.js";
@@ -96,6 +99,8 @@ import { hasEvtxHeader } from "./evtxArchive/evtxArchiveFormat.js";
 import { hasSqliteHeader } from "./sqliteFormat.js";
 import { recognizeTarPrefix, tarHeaderRefusal } from "./tarFormat.js";
 import {
+  endsInsideDdsMagic,
+  endsInsideGlbMagic,
   hasDdsHeader,
   hasGlbHeader,
   hasKtx1Identifier,
@@ -222,7 +227,10 @@ export const ARTIFACT_FORMAT_RECOGNIZERS = [
     recognizeTarPrefix(prefix, fileSize) === undefined
       ? undefined
       : { state: "recognized", format: "tar" },
-  when("godot-pck", hasGodotPckHeader),
+  ({ prefix, fileSize }) =>
+    hasGodotPckHeader(prefix) || endsInsideGodotPckMagic(prefix, fileSize)
+      ? { state: "recognized", format: "godot-pck" }
+      : undefined,
   ({ prefix, fileSize }) =>
     hasUnityFsHeader(prefix) ||
     (fileSize < UNITYFS_SIGNATURE.length && hasUnityFsHeaderPrefix(prefix))
@@ -255,8 +263,14 @@ export const ARTIFACT_FORMAT_RECOGNIZERS = [
       ? undefined
       : { state: "refused", format: "tar", reason };
   },
-  when("dds", hasDdsHeader),
-  when("glb", hasGlbHeader),
+  ({ prefix, fileSize }) =>
+    hasDdsHeader(prefix) || endsInsideDdsMagic(prefix, fileSize)
+      ? { state: "recognized", format: "dds" }
+      : undefined,
+  ({ prefix, fileSize }) =>
+    hasGlbHeader(prefix) || endsInsideGlbMagic(prefix, fileSize)
+      ? { state: "recognized", format: "glb" }
+      : undefined,
   ({ prefix, fileSize }) =>
     hasKtx1Identifier(prefix, fileSize)
       ? { state: "recognized", format: "ktx" }

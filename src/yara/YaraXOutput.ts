@@ -428,7 +428,7 @@ export class YaraXMatchOutputParser implements YaraOutputParser {
 }
 
 const HEADER = /^(error|warning)(?:\[([A-Za-z0-9_]+)\])?: (.*)$/u;
-const CONTINUATION = /^(?:\s|\d+\s*\||\.\.\.)/u;
+const CONTINUATION = /^(?:\s|\d+\s*[|+\-]|help:|\.\.\.)/u;
 const LOCATION = /^\s*--> (.+):(\d+):(\d+)$/u;
 const PRIMARY_LABEL = /^\s*\|[\s|_]*\^+ ?(.*)$/u;
 const SUMMARY = /^\d+ error\(s\) found$/u;

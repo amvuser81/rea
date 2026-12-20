@@ -604,6 +604,10 @@ export const ktxLayout = async (
 
 const KTX2_SUPERCOMPRESSION = ["none", "BasisLZ", "Zstandard", "ZLIB"];
 
+const KTX2_ASTC_SFLOAT_FORMATS: readonly [number, number] = [
+  1000066000, 1000066013,
+];
+
 const KTX2_LEVEL_ALIGNMENTS: readonly (readonly [number, number])[] = [
   [22, 4],
   [36, 12],
@@ -634,6 +638,11 @@ const ktx2LevelAlignment = async (
   dfd: { readonly offset: number; readonly length: number },
   read: AssetRead,
 ): Promise<number | undefined> => {
+  if (
+    vkFormat >= KTX2_ASTC_SFLOAT_FORMATS[0] &&
+    vkFormat <= KTX2_ASTC_SFLOAT_FORMATS[1]
+  )
+    return 16;
   if (vkFormat !== 0)
     return KTX2_LEVEL_ALIGNMENTS.find(([highest]) => vkFormat <= highest)?.[1];
   const sizeWordBytes = 4;

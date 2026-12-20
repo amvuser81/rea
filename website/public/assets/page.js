@@ -3,7 +3,7 @@ function headingLabel(heading) {
     if (
       parent.nodeType === 1 &&
       (parent.hidden ||
-        parent.getAttribute?.("aria-hidden") === "true" ||
+        parent.getAttribute?.("aria-hidden")?.toLowerCase() === "true" ||
         (parent.tagName === "DETAILS" &&
           !parent.open &&
           !Array.from(parent.children)
@@ -16,7 +16,7 @@ function headingLabel(heading) {
   const collect = (node) => {
     if (node.nodeType === 3) return node.textContent;
     if (node.nodeType !== 1 || node.hidden) return "";
-    if (node.getAttribute("aria-hidden") === "true") return "";
+    if (node.getAttribute("aria-hidden")?.toLowerCase() === "true") return "";
     if (node.tagName === "BR") return " ";
     if (node.tagName === "IMG") return node.getAttribute("alt") ?? "";
     return Array.from(node.childNodes, collect).join("");

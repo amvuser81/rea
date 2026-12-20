@@ -1,7 +1,18 @@
 import { BinaryReader, bufferView, readUint32At } from "./binaryContainer.js";
 
+const GODOT_PCK_MAGIC = Buffer.from([0x47, 0x44, 0x50, 0x43]);
+
 export const hasGodotPckHeader = (bytes: Uint8Array): boolean =>
   bytes.length >= 4 && readUint32At(bytes, 0, false) === 0x47445043;
+
+export const endsInsideGodotPckMagic = (
+  prefix: Uint8Array,
+  fileSize: number,
+): boolean =>
+  fileSize > 0 &&
+  fileSize < GODOT_PCK_MAGIC.length &&
+  prefix.length === fileSize &&
+  prefix.every((byte, index) => byte === GODOT_PCK_MAGIC[index]);
 
 export interface GodotPckHeaderFacts {
   readonly formatVersion: number;
@@ -52,7 +63,15 @@ export const GODOT_PCK_HEADER_PREFIX_BYTES = godotPckHeaderEnd(0, 4);
 export const observeGodotPckHeader = (
   bytes: Uint8Array,
 ): GodotPckHeaderObservation | undefined => {
-  if (!hasGodotPckHeader(bytes)) return undefined;
+  if (!hasGodotPckHeader(bytes)) {
+    if (endsInsideGodotPckMagic(bytes, bytes.length))
+      return {
+        state: "truncated",
+        availableBytes: bytes.length,
+        requiredBytes: GODOT_PCK_MIN_HEADER_BYTES,
+      };
+    return undefined;
+  }
   const formatVersion =
     bytes.length >= GODOT_PCK_VERSION_FIELD_END
       ? pckReader(bytes).u32(4)
