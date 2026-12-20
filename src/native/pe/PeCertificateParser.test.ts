@@ -1197,6 +1197,25 @@ it("rejects an oversized OBJECT IDENTIFIER before growing an arc", async () => {
   );
 });
 
+it("rejects an algorithm identifier with a third field", () => {
+  const threeFieldAlgorithm = derSeq(
+    der(0x06, Buffer.from([0x2a, 0x86, 0x48])),
+    der(0x05, Buffer.alloc(0)),
+    der(0x05, Buffer.alloc(0)),
+  );
+  const badSpki = derSeq(threeFieldAlgorithm, der(0x03, Buffer.from([0])));
+  const issuer = directoryName(der(0x0c, Buffer.from("A")));
+  const subject = directoryName(der(0x0c, Buffer.from("B")));
+  const cert = derSeq(
+    derSeq(derInt(1), SHA256_ALG, issuer, validity, subject, badSpki),
+    SHA256_ALG,
+    der(0x03, Buffer.from([0])),
+  );
+  expect(() => parseCertificate(readAsn1(cert))).toThrow(
+    /AlgorithmIdentifier has more than two fields/u,
+  );
+});
+
 const cn = Buffer.from([0x06, 0x03, 0x55, 0x04, 0x03]);
 const directoryName = (value: Buffer) => derSeq(derSet(derSeq(cn, value)));
 const spki = derSeq(SHA256_ALG, der(0x03, Buffer.from([0])));

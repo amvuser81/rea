@@ -1,6 +1,7 @@
 import { readArtifactFileBytes } from "./ArtifactFileRange.js";
 import {
   BINARY_PLIST_HEADER_BYTES,
+  endsInsideBinaryPlistMagic,
   hasBinaryPlistHeaderPrefix,
 } from "../domain/apple/appleArchiveFormat.js";
 import {
@@ -33,7 +34,9 @@ const headers = {
   plist: {
     label: "Binary property list",
     bytes: BINARY_PLIST_HEADER_BYTES,
-    matches: (prefix: Uint8Array) => hasBinaryPlistHeaderPrefix(prefix),
+    matches: (prefix: Uint8Array, fileSize: number) =>
+      hasBinaryPlistHeaderPrefix(prefix) ||
+      endsInsideBinaryPlistMagic(prefix, fileSize),
     malformed: "Binary property list header signature does not match",
     required: `Binary property list header needs ${String(BINARY_PLIST_HEADER_BYTES)} bytes`,
   },

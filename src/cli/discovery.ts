@@ -281,9 +281,13 @@ const updateRefusalAnswer = (
       declaredSensitiveValues(global.command),
     ),
   };
+  const format =
+    controls.format === "csv" || controls.format === "tsv"
+      ? "json"
+      : controls.format;
   return invocation.stdoutIsTerminal && !structuredOutputRequested(controls)
     ? answer(`Error (${failure.code}): ${failure.message}`, 1)
-    : documentAnswer(failure, controls.format, false, 1);
+    : documentAnswer(failure, format, false, 1);
 };
 
 const retiredMcpAnswer = (

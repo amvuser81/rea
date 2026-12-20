@@ -17,6 +17,15 @@ export const hasBinaryPlistSignature = (bytes: Uint8Array): boolean =>
   bytes.length >= BINARY_PLIST_HEADER_BYTES &&
   hasBinaryPlistHeaderPrefix(bytes);
 
+export const endsInsideBinaryPlistMagic = (
+  prefix: Uint8Array,
+  fileSize: number,
+): boolean =>
+  fileSize > 0 &&
+  fileSize < BINARY_PLIST_PREFIX.length &&
+  prefix.length === fileSize &&
+  prefix.every((byte, index) => byte === BINARY_PLIST_PREFIX[index]);
+
 export type XmlPlistProbeState = "pending" | "matched" | "rejected";
 
 export const createXmlPlistSignatureProbe = (): {

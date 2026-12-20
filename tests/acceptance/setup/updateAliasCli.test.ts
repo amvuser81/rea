@@ -143,6 +143,21 @@ cliTest(
       code: "UPDATE_FAILED",
       message: expect.stringContaining("rea update"),
     });
+    const delimited = await run([
+      "providers",
+      "--update",
+      "--format",
+      "csv",
+      "--filter-output",
+      "rows",
+      "--columns",
+      "id",
+    ]);
+    expect(delimited.exitCode).toBe(1);
+    expect(delimited.json).toMatchObject({
+      code: "UPDATE_FAILED",
+      message: expect.stringContaining("rea update"),
+    });
     expect(await readFile(log, "utf8")).toBe(before);
     const help = await run(["--update", "--help"]);
     expect(help.exitCode, help.stderr).toBe(0);

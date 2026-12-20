@@ -696,7 +696,7 @@ it("refuses non-loadable inputs with their corresponding format guidance", async
   for (const [bytes, kind, detail] of [
     [elfDependencyFixture({ type: 1 }), "malformed", "inspect_kernel_module"],
     [elfDependencyFixture({ type: 4 }), "malformed", "inspect_recorded_crash"],
-    [Buffer.from("\x7fEL"), "malformed", "ELF identification is truncated"],
+    [Buffer.from("\x7fEL"), "truncated", "ELF identification is truncated"],
     [Buffer.from("not an elf"), "unrecognized", "not an ELF image"],
   ] as const) {
     const result = parse(bytes);
@@ -705,6 +705,19 @@ it("refuses non-loadable inputs with their corresponding format guidance", async
       failure: { kind, detail: expect.stringContaining(detail) },
     });
   }
+});
+
+it("reports a short ELF64 header with its field and extent", async () => {
+  const cut = elfDependencyFixture().subarray(0, 63);
+  await expect(parse(cut)).rejects.toMatchObject({
+    failure: {
+      kind: "truncated",
+      format: "elf",
+      offset: 0,
+      field: "header",
+      extent: { availableBytes: 63, requiredBytes: 64 },
+    },
+  });
 });
 
 it("keeps the readable prefix when a GNU version chain ends before its count", async () => {
