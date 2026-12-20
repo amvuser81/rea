@@ -7,8 +7,6 @@ import { inspectEvtxArchiveEvidence } from "../../../src/application/evtxArchive
 import { projectCliAnalysisResult } from "../../../src/cli/projectCliAnalysisResult.js";
 import { createDirectAnalysis } from "../../../src/composition/directAnalysis.js";
 import { recognizeArtifactFormat } from "../../../src/domain/artifactFormatRecognition.js";
-import { artifactInspectionResultSchema } from "../../../src/domain/artifactInspection.js";
-import { parseEvidence } from "../../../src/domain/evidence.js";
 import { evtxArchiveSchema } from "../../../src/domain/evtxArchive/evtxArchive.js";
 import { createTestArtifactResourceScope } from "../../fixtures/artifactResourceScope.js";
 import { createTestTempDirectory } from "../../fixtures/temporaryDirectory.js";
@@ -27,20 +25,10 @@ const write = async (bytes: Buffer): Promise<string> => {
   return path;
 };
 
-const inventory = async (path: string) => {
-  const evidence = parseEvidence(
-    await runProviderAnalysis(path, "inspect_artifact", {}).then(
-      projectCliAnalysisResult,
-    ),
+const inventory = (path: string) =>
+  runProviderAnalysis(path, "inspect_artifact", {}).then(
+    projectCliAnalysisResult,
   );
-  const inspection = artifactInspectionResultSchema.parse(
-    evidence.normalized_result,
-  );
-  return {
-    format: inspection.subject.root_format,
-    probes: inspection.next_probes.map(({ operation }) => operation),
-  };
-};
 
 const diagnostics = async (path: string) => {
   const result = await inspectEvtxArchiveEvidence(
@@ -60,9 +48,14 @@ it.each([4, 5, 6, 7])(
     const bytes = SIGNATURE.subarray(0, length);
     expect(recognizedFormat(bytes, length)).toBe("evtx");
     const path = await write(bytes);
-    expect(await inventory(path)).toEqual({
-      format: "evtx",
-      probes: ["inspect_evtx_archive"],
+    expect(await inventory(path)).toMatchObject({
+      code: "unsupported_target",
+      details: {
+        failure_kind: "truncated",
+        format: "evtx",
+        available_bytes: length,
+        required_bytes: 128,
+      },
     });
     expect(await diagnostics(path)).toEqual([
       {

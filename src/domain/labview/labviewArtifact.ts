@@ -72,6 +72,8 @@ export type LabviewArtifact = z.infer<typeof labviewArtifactSchema>;
 
 export const LABVIEW_RSRC_MAGIC = "RSRC\r\n";
 
+export const LABVIEW_RSRC_HEADER_BYTES = 32;
+
 export const startsWithLabviewRsrcMagic = (bytes: Uint8Array): boolean =>
   bytes.length > 0 &&
   LABVIEW_RSRC_MAGIC.startsWith(

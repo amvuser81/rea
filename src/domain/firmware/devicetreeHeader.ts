@@ -34,6 +34,15 @@ const startsWithDevicetreeMagic = (bytes: Buffer): boolean =>
 export const hasDevicetreeMagic = (prefix: Buffer): boolean =>
   prefix.length >= FDT_MAGIC_BYTES.length && startsWithDevicetreeMagic(prefix);
 
+export const hasTruncatedDevicetreeMagic = (
+  prefix: Buffer,
+  fileSize: number,
+): boolean =>
+  fileSize > 0 &&
+  fileSize <= FDT_MAGIC_BYTES.length &&
+  prefix.length === fileSize &&
+  startsWithDevicetreeMagic(prefix);
+
 type DevicetreeHeader = Devicetree["header"];
 
 export const readDevicetreeHeader = (

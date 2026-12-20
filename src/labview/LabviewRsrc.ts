@@ -1,6 +1,9 @@
 import { inflateSync } from "node:zlib";
 import { BinaryReader } from "../domain/binaryContainer.js";
-import { startsWithLabviewRsrcMagic } from "../domain/labview/labviewArtifact.js";
+import {
+  LABVIEW_RSRC_HEADER_BYTES,
+  startsWithLabviewRsrcMagic,
+} from "../domain/labview/labviewArtifact.js";
 import {
   decodeLimit,
   malformedInput,
@@ -10,7 +13,7 @@ import {
 } from "../domain/parseFailure.js";
 
 const FORMAT = "labview-rsrc";
-const HEADER_BYTES = 32;
+const HEADER_BYTES = LABVIEW_RSRC_HEADER_BYTES;
 const LIST_HEADER_BYTES = 20;
 const BLOCK_HEADER_BYTES = 12;
 const SECTION_START_BYTES = 20;

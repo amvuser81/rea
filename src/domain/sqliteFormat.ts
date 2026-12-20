@@ -1,5 +1,7 @@
 export const SQLITE_HEADER = "SQLite format 3\0";
 
+export const SQLITE_DATABASE_HEADER_BYTES = 100;
+
 export const foreignHeaderPrefix = (prefix: Uint8Array): boolean =>
   !SQLITE_HEADER.startsWith(
     Buffer.from(

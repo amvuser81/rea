@@ -191,10 +191,14 @@ export const parseDistributionXml = (
       retained + choices.length + 1,
     );
   retained += choices.length;
-  const osVersionElements = childElements(
-    childElement(installer, "allowed-os-versions") ?? installer,
-    "os-version",
-  );
+  const volumeCheck = childElement(installer, "volume-check");
+  const osVersionParent =
+    childElement(installer, "allowed-os-versions") ??
+    (volumeCheck === undefined
+      ? undefined
+      : childElement(volumeCheck, "allowed-os-versions")) ??
+    installer;
+  const osVersionElements = childElements(osVersionParent, "os-version");
   if (retained + osVersionElements.length > remainingRecords)
     return metadataRecordLimit(
       "Distribution",

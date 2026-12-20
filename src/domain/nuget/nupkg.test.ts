@@ -54,6 +54,12 @@ it("derives NuGet folder roles from ZIP names", () => {
   expect(nugetNupkgEntryRole("Demo.Package.nuspec")).toBe("nuspec");
   expect(nugetNupkgEntryRole("_rels/.rels")).toBe("opc");
   expect(nugetNupkgEntryRole("[Content_Types].xml")).toBe("opc");
+  expect(nugetNupkgEntryRole("content/Demo.rels")).toBe("content");
+  expect(nugetNupkgEntryRole("lib/net8.0/Demo.xml.rels")).toBe("lib");
+  expect(nugetNupkgEntryRole("contentFiles/any/any/config.rels")).toBe(
+    "contentFiles",
+  );
+  expect(nugetNupkgEntryRole("Demo.rels")).toBe("unknown");
   expect(
     nugetNupkgEntryRole(
       "package/services/metadata/core-properties/0f07893ec48a4e929e4f9637270a574f.psmdcp",

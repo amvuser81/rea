@@ -626,6 +626,10 @@ describe("safe CDP response metadata referrer policy", () => {
     ["1e3", null],
     ["9007199254740991", 9007199254740991],
     ["9007199254740992", null],
+    ["100\n100", 100],
+    [" 100 \n\t100\t", 100],
+    ["100\n200", null],
+    ["100\n", null],
     [undefined, null],
   ])("declares Content-Length %j only for decimal digits", (raw, expected) => {
     const captured = safeResponseMetadata(

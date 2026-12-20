@@ -111,6 +111,24 @@ it("refuses PackageInfo XML that exceeds the XML node ceiling before DOM constru
   }
 });
 
+it("reads allowed-os-versions declared inside volume-check", () => {
+  const xml = Buffer.from(
+    `<installer-gui-script minSpecVersion="2">
+      <pkg-ref id="a"/>
+      <volume-check>
+        <allowed-os-versions><os-version min="13.0"/></allowed-os-versions>
+      </volume-check>
+    </installer-gui-script>`,
+    "utf8",
+  );
+  const parsed = parseDistributionXml(xml);
+  expect(parsed.ok).toBe(true);
+  if (parsed.ok)
+    expect(parsed.value.allowed_os_versions).toEqual([
+      { min: "13.0", max: null },
+    ]);
+});
+
 it("refuses Distribution XML that exceeds the metadata record allowance", () => {
   const xml = Buffer.from(
     `<installer-gui-script minSpecVersion="2">

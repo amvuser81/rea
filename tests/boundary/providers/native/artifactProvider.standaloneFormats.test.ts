@@ -116,7 +116,11 @@ const writeBytes =
 it.each([
   {
     name: "an EVTX log under a misleading extension",
-    create: writeBytes("capture.data", () => Buffer.from("ElfFile\0")),
+    create: writeBytes("capture.data", () => {
+      const header = Buffer.alloc(128);
+      header.write("ElfFile\0", 0, "latin1");
+      return header;
+    }),
     format: "evtx",
     operation: "inspect_evtx_archive",
   },

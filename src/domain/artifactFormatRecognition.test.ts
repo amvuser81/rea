@@ -597,6 +597,34 @@ it.each([16, 17, 18])(
   },
 );
 
+it.each([1, 2, 3, 4])(
+  "recognizes a %i-byte file that ends inside the FDT magic as a devicetree",
+  (length) => {
+    const magic = Buffer.from([0xd0, 0x0d, 0xfe, 0xed]);
+    expect(
+      recognizeArtifactFormat({
+        prefix: magic.subarray(0, length),
+        fileSize: length,
+        espFlashLayout: false,
+      }),
+    ).toMatchObject(recognizedFormat("devicetree"));
+  },
+);
+
+it.each([1, 2, 3])(
+  "does not recognize %i FDT magic prefix bytes of a longer file",
+  (length) => {
+    const magic = Buffer.from([0xd0, 0x0d, 0xfe, 0xed]);
+    expect(
+      recognizeArtifactFormat({
+        prefix: magic.subarray(0, length),
+        fileSize: 64,
+        espFlashLayout: false,
+      }),
+    ).toBeUndefined();
+  },
+);
+
 it("keeps FIT recognition within the v16 structure block before the strings block", () => {
   const bytes = devicetreeFixture(
     { name: "", children: [{ name: "images" }] },

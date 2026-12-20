@@ -5,8 +5,6 @@ import { projectCliAnalysisResult } from "../../../../src/cli/projectCliAnalysis
 import { createBamlService } from "../../../../src/composition/baml.js";
 import { createDirectAnalysis } from "../../../../src/composition/directAnalysis.js";
 import { recognizeArtifactFormat } from "../../../../src/domain/artifactFormatRecognition.js";
-import { artifactInspectionResultSchema } from "../../../../src/domain/artifactInspection.js";
-import { parseEvidence } from "../../../../src/domain/evidence.js";
 import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js";
 
 const { runProviderAnalysis } = createDirectAnalysis({});
@@ -33,13 +31,15 @@ it.each([5, 8, 15])(
   async (length) => {
     const path = await writeBaml(BAML_SIGNATURE.subarray(0, length));
 
-    const inspection = artifactInspectionResultSchema.parse(
-      parseEvidence(await inspectArtifact(path)).normalized_result,
-    );
-    expect(inspection.subject.root_format).toBe("baml");
-    expect(inspection.next_probes.map(({ operation }) => operation)).toContain(
-      "inspect_baml",
-    );
+    expect(await inspectArtifact(path)).toMatchObject({
+      code: "unsupported_target",
+      details: {
+        failure_kind: "truncated",
+        format: "baml",
+        available_bytes: length,
+        required_bytes: 28,
+      },
+    });
 
     const service = createBamlService();
     try {
