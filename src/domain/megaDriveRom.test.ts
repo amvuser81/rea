@@ -339,6 +339,31 @@ it("classifies region letters, one hex digit and other text", () => {
   expect(decodedRom({ regions: "Z" }).metadata.region_style).toBe("other");
 });
 
+it("skips spaces around and between region letters", () => {
+  expect(decodedRom({ regions: " U" }).metadata).toMatchObject({
+    region_style: "letters",
+    region_mask: null,
+    region_characters: ["U"],
+  });
+  expect(decodedRom({ regions: "J U" }).metadata).toMatchObject({
+    region_style: "letters",
+    region_mask: null,
+    region_characters: ["J", "U"],
+  });
+  expect(decodedRom({ regions: " J U " }).metadata).toMatchObject({
+    region_style: "letters",
+    region_mask: null,
+    region_characters: ["J", "U"],
+  });
+  expect(decodedRom({ regions: " F " }).metadata).toMatchObject({
+    region_style: "hex",
+    region_mask: 15,
+    region_characters: ["F"],
+  });
+  expect(decodedRom({ regions: "   " }).metadata.region_style).toBe("empty");
+  expect(decodedRom({ regions: " J Z " }).metadata.region_style).toBe("other");
+});
+
 it("compares the reset PC with the ROM range on the 68000's 24-bit bus", () => {
   const highByte = decodedRom({ resetPc: 0xff00_0200 });
   expect(highByte.limitations.join("\n")).not.toContain(

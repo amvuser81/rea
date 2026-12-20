@@ -480,26 +480,27 @@ const parseMegaDriveImage = (
     );
 
   const region = readText("region");
+  const regionValue = region.text.replaceAll(" ", "");
   const regionCharacters: string[] = [];
-  for (let index = 0; index < region.text.length; index += 1)
-    regionCharacters.push(region.text.charAt(index));
+  for (let index = 0; index < regionValue.length; index += 1)
+    regionCharacters.push(regionValue.charAt(index));
   const lettersOnly =
-    region.text.length > 0 &&
+    regionValue.length > 0 &&
     regionCharacters.every((char) => REGION_LETTERS.has(char));
-  const hexDigit = /^[0-9A-Fa-f]$/u.test(region.text);
+  const hexDigit = /^[0-9A-Fa-f]$/u.test(regionValue);
   let regionStyle: MegaDriveRomMetadata["region_style"];
   let regionMask: number | null = null;
-  if (region.text.length === 0) regionStyle = "empty";
+  if (regionValue.length === 0) regionStyle = "empty";
   else if (lettersOnly && hexDigit) {
     regionStyle = "ambiguous";
-    regionMask = Number.parseInt(region.text, 16);
+    regionMask = Number.parseInt(regionValue, 16);
     note(
-      `The region field ${region.text} reads either as the classic region letter ${region.text} or as the region mask 0x${regionMask.toString(16)}; the header does not say which form it uses.`,
+      `The region field ${regionValue} reads either as the classic region letter ${regionValue} or as the region mask 0x${regionMask.toString(16)}; the header does not say which form it uses.`,
     );
   } else if (lettersOnly) regionStyle = "letters";
   else if (hexDigit) {
     regionStyle = "hex";
-    regionMask = Number.parseInt(region.text, 16);
+    regionMask = Number.parseInt(regionValue, 16);
   } else regionStyle = "other";
 
   const modem = readText("modem");

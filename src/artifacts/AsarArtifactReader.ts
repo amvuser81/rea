@@ -856,6 +856,12 @@ const asarCoverage = (
       limitations: ["ASAR header extents were not established."],
     };
   const dataStart = 8 + extents.headerBytes;
+  const limitations: string[] = [];
+  const headerPaddingBytes = dataStart - (16 + extents.jsonBytes);
+  if (headerPaddingBytes > 3)
+    limitations.push(
+      `${String(headerPaddingBytes)} byte(s) of padding after the ASAR header JSON at offset ${String(16 + extents.jsonBytes)} were not read and were not exposed as entries.`,
+    );
   const members = listed.flatMap((facts) => {
     if (facts.kind !== "file" || facts.unpacked || facts.size === null)
       return [];
@@ -872,14 +878,13 @@ const asarCoverage = (
     extents.archiveBytes,
     members,
   );
-  return unaccounted.firstOffset === null
+  if (unaccounted.firstOffset !== null)
+    limitations.push(
+      `${String(unaccounted.bytes)} byte(s) in ${String(unaccounted.ranges)} range(s), the first at offset ${String(unaccounted.firstOffset)}, lie after the ASAR header outside every readable packed member and were not exposed as entries.`,
+    );
+  return limitations.length === 0
     ? { status: "complete", limitations: [] }
-    : {
-        status: "unknown",
-        limitations: [
-          `${String(unaccounted.bytes)} byte(s) in ${String(unaccounted.ranges)} range(s), the first at offset ${String(unaccounted.firstOffset)}, lie after the ASAR header outside every readable packed member and were not exposed as entries.`,
-        ],
-      };
+    : { status: "unknown", limitations };
 };
 
 type AsarEntryState = {

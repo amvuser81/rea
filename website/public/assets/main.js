@@ -1,3 +1,5 @@
+const copyRevision = { current: 0 };
+
 async function initializeGitHubStars(t) {
   const link = document.querySelector(".nav-github");
   const count = link?.querySelector(".nav-github-count");
@@ -54,7 +56,6 @@ async function initializeWebsite() {
   const { t } = await import("./i18n.js").catch(englishLabels);
 
   function initializeCopyButtons() {
-    let revision = 0;
     document.querySelectorAll("[data-copy]").forEach((button) => {
       const label = button.textContent;
       // Each click restarts the label's lifetime; an earlier timer must not
@@ -66,7 +67,7 @@ async function initializeWebsite() {
         );
         if (target === null) return;
 
-        const current = ++revision;
+        const current = ++copyRevision.current;
         const status = document.getElementById("copy-status");
         const content = target.textContent.trim();
         const text =
@@ -75,12 +76,12 @@ async function initializeWebsite() {
             : content.replace(/\s+/g, " ");
         try {
           await navigator.clipboard.writeText(text);
-          if (current !== revision) return;
+          if (current !== copyRevision.current) return;
           button.textContent = t("Copied");
           if (status !== null)
             status.textContent = t("Code copied to clipboard.");
         } catch {
-          if (current !== revision) return;
+          if (current !== copyRevision.current) return;
           const range = document.createRange();
           range.selectNodeContents(target);
           const selection = window.getSelection();
@@ -225,7 +226,6 @@ function initializeSectionCopy(t) {
   const data = document.getElementById("section-markdown");
   if (!data) return;
   const sections = JSON.parse(data.textContent);
-  let revision = 0;
   for (const [id, markdown] of Object.entries(sections)) {
     const heading = document.getElementById(id)?.querySelector(":scope > h2");
     if (!heading) continue;
@@ -239,17 +239,17 @@ function initializeSectionCopy(t) {
 
     let reset;
     button.addEventListener("click", async () => {
-      const current = ++revision;
+      const current = ++copyRevision.current;
       try {
         await navigator.clipboard.writeText(markdown);
-        if (current !== revision) return;
+        if (current !== copyRevision.current) return;
         button.textContent = t("Copied");
         window.clearTimeout(reset);
         reset = window.setTimeout(() => {
           button.textContent = label;
         }, 2000);
       } catch {
-        if (current !== revision) return;
+        if (current !== copyRevision.current) return;
         window.clearTimeout(reset);
         button.textContent = label;
         const field = document.createElement("textarea");

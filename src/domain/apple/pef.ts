@@ -1186,6 +1186,19 @@ export const inspectApplePef = async (
     });
   }
 
+  let coveredEnd = headerEnd;
+  for (const section of sections) {
+    if (section.packed_size === 0) continue;
+    coveredEnd = Math.max(
+      coveredEnd,
+      Math.min(source.length, section.container_offset + section.packed_size),
+    );
+  }
+  if (coveredEnd < source.length)
+    notes.add(
+      `PEF coverage ends at offset ${coveredEnd}; ${source.length - coveredEnd} byte(s) after the last declared section were not read and were not exposed as entries.`,
+    );
+
   return {
     kind: "apple-pef",
     facts: {

@@ -3,7 +3,18 @@ const GDB_BUILTIN_ALIASES: ReadonlyMap<string, string> = new Map([
   ["p", "print"],
   ["s", "step"],
   ["t", "thread"],
+  ["w", "with"],
+  ["pi", "python-interactive"],
 ]);
+
+const expandGdbAlias = (command: string): string => {
+  const match = /^(\s*)([^\s;]+)(.*)$/su.exec(command);
+  if (match === null) return command;
+  const expanded = GDB_BUILTIN_ALIASES.get((match[2] ?? "").toLowerCase());
+  return expanded === undefined
+    ? command
+    : `${match[1] ?? ""}${expanded}${match[3] ?? ""}`;
+};
 
 const gdbCommandWord = (command: string): string | undefined => {
   const word = /^\s*([^\s;]+)/u.exec(command)?.[1]?.toLowerCase();
@@ -40,10 +51,11 @@ export const commandMayChangeInferiorOutput = (command: string): boolean => {
     /^[ \t]*-inferior-tty-show[ \t]*$/iu.test(command)
   )
     return false;
-  const setting = /^\s*(?:set|with)\s+(\S+)/iu.exec(command)?.[1];
+  const expanded = expandGdbAlias(command);
+  const setting = /^\s*(?:set|with)\s+(\S+)/iu.exec(expanded)?.[1];
   const maySetInferiorTty =
     setting !== undefined && "inferior-tty".startsWith(setting.toLowerCase());
-  const firstToken = gdbCommandWord(command);
+  const firstToken = gdbCommandWord(expanded);
   const mayBeTtyCommand =
     firstToken !== undefined && "tty".startsWith(firstToken);
   const mayDefineAlias =
@@ -51,14 +63,14 @@ export const commandMayChangeInferiorOutput = (command: string): boolean => {
   const mayRunWithOutputRedirection =
     firstToken !== undefined &&
     ["run", "start", "starti"].some((name) => name.startsWith(firstToken)) &&
-    /[<>]{1,2}|&>/u.test(command.slice(firstToken.length));
+    /[<>]{1,2}|&>/u.test(expanded.slice(firstToken.length));
   return (
     maySetInferiorTty ||
     mayBeTtyCommand ||
     mayDefineAlias ||
-    /\binferior-tty\b/iu.test(command) ||
+    /\binferior-tty\b/iu.test(expanded) ||
     /^\s*(?:wit(?:h)?(?:\s|$)|tty(?:\s|$)|source\b|py\w*|define\b)/iu.test(
-      command,
+      expanded,
     ) ||
     mayRunWithOutputRedirection
   );
