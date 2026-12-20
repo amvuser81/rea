@@ -2,7 +2,7 @@ import { addAbortListener } from "node:events";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { access, open, realpath } from "node:fs/promises";
+import { access, open, realpath, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -57,7 +57,11 @@ const unavailable = (operation: string, reason: string, cause?: unknown) =>
 
 const executable = async (path: string): Promise<boolean> =>
   access(path, constants.X_OK).then(
-    () => true,
+    () =>
+      stat(path).then(
+        (info) => info.isFile(),
+        () => false,
+      ),
     () => false,
   );
 

@@ -764,6 +764,12 @@ const decodeCommand = (
           `load command ${index} LC_BUILD_VERSION tool records exceed cmdsize`,
         ),
       );
+    if (body.byteLength !== 24 + toolCount * 8)
+      throw new MachoReadError(
+        machoFailure.malformed(
+          `load command ${index} LC_BUILD_VERSION cmdsize does not match its tool records`,
+        ),
+      );
     const platform = reader.u32(8);
     slice.platforms.push(platform);
     return;

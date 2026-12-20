@@ -1384,7 +1384,16 @@ it("accepts only RFC 5280 certificate versions and the fields each allows", () =
   const name = directoryName(der(0x0c, Buffer.from("Fixture")));
   const version = (value: number) => der(0xa0, derInt(value));
   const uniqueId = der(0x81, Buffer.from([0]));
-  const extensions = der(0xa3, derSeq());
+  const emptyExtensions = der(0xa3, derSeq());
+  const extensions = der(
+    0xa3,
+    derSeq(
+      derSeq(
+        der(0x06, Buffer.from([0x55, 0x1d, 0x0e])),
+        der(0x04, Buffer.from([0x04, 0x01, 0xaa])),
+      ),
+    ),
+  );
   const certificate = (head: Buffer[], tail: Buffer[]) =>
     readAsn1(
       derSeq(
@@ -1408,6 +1417,7 @@ it("accepts only RFC 5280 certificate versions and the fields each allows", () =
     [[], [uniqueId], /issuerUniqueID requires version 2 or 3/u],
     [[], [extensions], /extensions require version 3/u],
     [[version(1)], [extensions], /extensions require version 3/u],
+    [[version(2)], [emptyExtensions], /extensions are empty/u],
   ] as const)
     expect(() => parseCertificate(certificate([...head], [...tail]))).toThrow(
       message,

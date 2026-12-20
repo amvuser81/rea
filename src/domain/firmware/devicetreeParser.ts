@@ -102,6 +102,7 @@ export const parseDevicetree = (
       );
   };
   const reservations: Devicetree["reservations"] = [];
+  const reservationRanges: { start: bigint; end: bigint }[] = [];
   let cursor = header.off_mem_rsvmap;
   for (;;) {
     if (cursor > reservationEnd - 16)
@@ -110,6 +111,8 @@ export const parseDevicetree = (
       size = reader.word(cursor + 8, 64);
     cursor += 16;
     if (address === 0n && size === 0n) break;
+    if (size > 0n)
+      reservationRanges.push({ start: address, end: address + size });
     if (reservations.length >= input.max_properties)
       throw devicetreeLimitFailure("max_properties", input.max_properties);
     admit(128);
@@ -119,6 +122,12 @@ export const parseDevicetree = (
       size: hexLiteral(size),
     });
   }
+  reservationRanges.sort((left, right) =>
+    left.start < right.start ? -1 : left.start > right.start ? 1 : 0,
+  );
+  for (let index = 1; index < reservationRanges.length; index += 1)
+    if (reservationRanges[index]!.start < reservationRanges[index - 1]!.end)
+      malformed("Overlapping FDT memory reservations");
   const text = (
     start: number,
     stop: number,
